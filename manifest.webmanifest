@@ -1,0 +1,18 @@
+{
+    "name": "Entregas Ultragaz",
+    "short_name": "Entregas",
+    "description": "Controle diário de entregas Ultragaz",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#eef2f5",
+    "theme_color": "#075985",
+    "icons": [
+        {
+            "src": "icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}

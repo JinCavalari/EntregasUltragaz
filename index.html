@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#075985">
+    <title>Entregas Ultragaz</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fff;
+            color: #111;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #075985;
+            color: white;
+            padding: 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        main {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 5px;
+        }
+
+        .panel {
+            width: 100%;
+            padding: 0;
+            margin: 0;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr 0.7fr;
+            gap: 5px;
+            margin: 8px 0;
+        }
+
+        label {
+            display: block;
+            font-size: 10px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        input {
+            width: 100%;
+            min-width: 0;
+            padding: 5px 2px;
+            border: 1px solid #bbb;
+            border-radius: 2px;
+            font-size: 11px;
+        }
+
+        input[readonly] {
+            background: #eee;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 7px 0;
+        }
+
+        button {
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .primary {
+            background: #075985;
+            color: white;
+        }
+
+        .secondary {
+            background: #dcecf5;
+            color: #075985;
+        }
+
+        .danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow: visible;
+        }
+
+        table {
+            width: 100%;
+            min-width: 0;
+            table-layout: fixed;
+            border-collapse: collapse;
+            border-spacing: 0;
+        }
+
+        th,
+        td {
+            border: none;
+            border-bottom: 1px solid #ccc;
+            padding: 1px;
+            height: 27px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #eaf0f4;
+            font-size: 9px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        td input {
+            width: 100%;
+            border: none;
+            border-radius: 0;
+            padding: 3px 1px;
+            font-size: 10px;
+            text-align: center;
+            background: transparent;
+        }
+
+        td:first-child input,
+        td:nth-child(2) input {
+            text-align: left;
+        }
+
+        td input:focus {
+            outline: 1px solid #0284c7;
+            background: #f0f9ff;
+        }
+
+        tfoot th,
+        tfoot td {
+            background: #eaf0f4;
+            font-size: 9px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .col-client {
+            width: 15%;
+        }
+
+        .col-address {
+            width: 19%;
+        }
+
+        .col-number {
+            width: 6%;
+        }
+
+        .col-money {
+            width: 8%;
+        }
+
+        .remove {
+            background: transparent;
+            color: red;
+            padding: 2px;
+            font-size: 14px;
+        }
+
+        .status {
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        /* CELULAR */
+        @media screen and (max-width: 600px) {
+            header {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 19px;
+            }
+
+            main {
+                padding: 3px;
+            }
+
+            .meta {
+                gap: 4px;
+            }
+
+            table {
+                width: 100%;
+            }
+
+            th {
+                font-size: 8px;
+            }
+
+            td input {
+                font-size: 9px;
+                padding: 3px 0;
+            }
+
+            th,
+            td {
+                height: 25px;
+                padding: 0;
+            }
+
+            .col-client {
+                width: 15%;
+            }
+
+            .col-address {
+                width: 19%;
+            }
+
+            .col-number {
+                width: 6%;
+            }
+
+            .col-money {
+                width: 8%;
+            }
+        }
+
+        /* IMPRESSÃO A4 VERTICAL */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 5mm;
+            }
+
+            html,
+            body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                background: white;
+            }
+
+            header {
+                background: white !important;
+                color: black !important;
+                padding: 0 0 5px;
+            }
+
+            header h1 {
+                font-size: 15px;
+            }
+
+            header small {
+                display: none;
+            }
+
+            main {
+                padding: 0;
+                margin: 0;
+                width: 100%;
+            }
+
+            .panel {
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .toolbar,
+            .status,
+            .remove-col {
+                display: none !important;
+            }
+
+            .meta {
+                margin: 5px 0;
+                gap: 8px;
+            }
+
+            label {
+                font-size: 9px;
+            }
+
+            input {
+                font-size: 9px;
+                padding: 2px;
+            }
+
+            .table-wrap {
+                overflow: visible;
+            }
+
+            table {
+                width: 100%;
+                min-width: 0;
+                table-layout: fixed;
+            }
+
+            th,
+            td {
+                border: 0.5px solid #999;
+                padding: 1px;
+                height: 20px;
+            }
+
+            th,
+            tfoot th,
+            tfoot td {
+                font-size: 8px;
+            }
+
+            td input {
+                font-size: 8px;
+                padding: 1px;
+                color: black;
+            }
+
+            tr {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Entregas Ultragaz</h1>
+        <small>Controle diário de entregas</small>
+    </header>
+
+    <main>
+        <section class="panel">
+
+            <div class="meta">
+
+                <div>
+                    <label>MOTORISTA</label>
+                    <input id="driver" placeholder="Nome do motorista">
+                </div>
+
+                <div>
+                    <label>VEÍCULO</label>
+                    <input id="vehicle" placeholder="Carro / placa">
+                </div>
+
+                <div>
+                    <label>DATA</label>
+                    <input id="workDate" readonly>
+                </div>
+
+            </div>
+
+            <div class="toolbar">
+                <button class="primary" id="addRow">+ Adicionar entrega</button>
+                <button class="secondary" id="printBtn">Imprimir / PDF</button>
+                <button class="danger" id="resetBtn">Resetar tabela</button>
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <colgroup>
+                        <col class="col-client">
+                        <col class="col-address">
+                        <col class="col-number">
+                        <col class="col-number">
+                        <col class="col-number">
+                        <col class="col-number">
+                        <col class="col-money">
+                        <col class="col-money">
+                        <col class="col-money">
+                        <col class="col-money">
+                        <col class="col-money">
+                        <col style="width:20px">
+                    </colgroup>
+
+                    <thead>
+                        <tr>
+                            <th>CLIENTE</th>
+                            <th>ENDEREÇO</th>
+                            <th>P5</th>
+                            <th>P13</th>
+                            <th>P20</th>
+                            <th>P45</th>
+                            <th>R$</th>
+                            <th>CARTÃO</th>
+                            <th>VALE</th>
+                            <th>PIX</th>
+                            <th>PRAZO</th>
+                            <th class="remove-col"></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rows"></tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="2" style="text-align:left">TOTAIS</th>
+                            <td id="total-p5">0</td>
+                            <td id="total-p13">0</td>
+                            <td id="total-p20">0</td>
+                            <td id="total-p45">0</td>
+                            <td id="total-cash">R$ 0,00</td>
+                            <td id="total-card">R$ 0,00</td>
+                            <td id="total-voucher">R$ 0,00</td>
+                            <td id="total-pix">R$ 0,00</td>
+                            <td id="total-term">R$ 0,00</td>
+                            <td class="remove-col"></td>
+                        </tr>
+                    </tfoot>
+
+                </table>
+            </div>
+
+            <div class="status" id="status"></div>
+
+        </section>
+    </main>
+
+    <script>
+        const KEY = "entregasUltragaz";
+
+        const fields = [
+            {key: "client", label: "Cliente", type: "text"},
+            {key: "address", label: "Endereço", type: "text"},
+            {key: "p5", label: "P5", type: "integer"},
+            {key: "p13", label: "P13", type: "integer"},
+            {key: "p20", label: "P20", type: "integer"},
+            {key: "p45", label: "P45", type: "integer"},
+            {key: "cash", label: "R$", type: "decimal"},
+            {key: "card", label: "Cartão", type: "decimal"},
+            {key: "voucher", label: "Vale", type: "integer"},
+            {key: "pix", label: "Pix", type: "decimal"},
+            {key: "term", label: "Prazo", type: "decimal"}
+        ];
+
+        const $ = id => document.getElementById(id);
+
+        function blankRow() {
+            return Object.fromEntries(fields.map(f => [f.key, ""]));
+        }
+
+        let state = {
+            driver: "",
+            vehicle: "",
+            rows: Array.from({length: 20}, blankRow)
+        };
+
+        function today() {
+            const d = new Date();
+            return [
+                d.getFullYear(),
+                String(d.getMonth() + 1).padStart(2, "0"),
+                String(d.getDate()).padStart(2, "0")
+            ].join("-");
+        }
+
+        function load() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(KEY));
+
+                if (saved) {
+                    state.driver = saved.driver || "";
+                    state.vehicle = saved.vehicle || "";
+                    state.rows = Array.isArray(saved.rows)
+                        ? saved.rows : state.rows;
+                }
+            } catch (e) { }
+
+            $("driver").value = state.driver;
+            $("vehicle").value = state.vehicle;
+            updateDate();
+        }
+
+        function updateDate() {
+            $("workDate").value =
+                new Date().toLocaleDateString("pt-BR");
+        }
+
+        function save(message = "Salvo automaticamente.") {
+            state.driver = $("driver").value;
+            state.vehicle = $("vehicle").value;
+
+            try {
+                localStorage.setItem(KEY, JSON.stringify(state));
+                $("status").textContent = message;
+            } catch (e) {
+                $("status").textContent = "Erro ao salvar os dados.";
+            }
+
+            updateTotals();
+        }
+
+        function money(value) {
+            return Number(String(value || "0").replace(",", "."))
+                .toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL"
+                });
+        }
+
+        function render() {
+            const body = $("rows");
+            body.replaceChildren();
+
+            state.rows.forEach((row, index) => {
+                const tr = document.createElement("tr");
+
+                fields.forEach(field => {
+                    const td = document.createElement("td");
+                    const input = document.createElement("input");
+
+                    input.type = "text";
+                    input.value = row[field.key] || "";
+
+                    input.setAttribute(
+                        "aria-label",
+                        field.label + " linha " + (index + 1)
+                    );
+
+                    if (field.type === "integer") {
+                        input.inputMode = "numeric";
+                    }
+
+                    if (field.type === "decimal") {
+                        input.inputMode = "decimal";
+                    }
+
+                    input.addEventListener("input", () => {
+                        if (field.type === "integer") {
+                            input.value = input.value.replace(/\D/g, "");
+                        }
+                        if (field.type === "decimal") {
+                            let value = input.value.replace(/[^\d,.]/g, "");
+
+                            const separator = value.search(/[,.]/);
+
+                            if (separator !== -1) {
+                                const integer = value.substring(0, separator)
+                                    .replace(/[,.]/g, "");
+
+                                const decimals = value.substring(separator + 1)
+                                    .replace(/[,.]/g, "")
+                                    .slice(0, 2);
+
+                                value = integer + "," + decimals;
+                            }
+
+                            input.value = value;
+                        }
+
+                        state.rows[index][field.key] = input.value;
+                        save();
+
+                    });
+
+
+                    td.appendChild(input);
+                    tr.appendChild(td);
+                });
+
+                const td = document.createElement("td");
+                td.className = "remove-col";
+
+                const button = document.createElement("button");
+                button.className = "remove";
+                button.textContent = "×";
+                button.title = "Excluir entrega";
+
+                button.addEventListener("click", () => {
+                    state.rows.splice(index, 1);
+
+                    if (state.rows.length === 0) {
+                        state.rows.push(blankRow());
+                    }
+
+                    render();
+                    save("Entrega excluída.");
+                });
+
+                td.appendChild(button);
+                tr.appendChild(td);
+
+                body.appendChild(tr);
+            });
+
+            updateTotals();
+        }
+
+        function updateTotals() {
+            const sums = {};
+
+            fields.filter(f => f.type === "integer" || f.type === "decimal")
+                .forEach(field => {
+                    sums[field.key] = state.rows.reduce(
+                        (total, row) =>
+                            total + (Number(
+                                String(row[field.key] || "").replace(",", ".")
+                            ) || 0),
+                        0
+                    );
+                });
+
+            ["p5", "p13", "p20", "p45"].forEach(key => {
+                $("total-" + key).textContent =
+                    sums[key].toLocaleString("pt-BR");
+            });
+
+            ["cash", "card", "voucher", "pix", "term"].forEach(key => {
+                $("total-" + key).textContent = money(sums[key]);
+            });
+        }
+
+        $("driver").addEventListener("input", () => save());
+        $("vehicle").addEventListener("input", () => save());
+
+        $("addRow").addEventListener("click", () => {
+            state.rows.push(blankRow());
+            render();
+            save("Nova entrega adicionada.");
+
+            $("rows").lastElementChild
+                ?.querySelector("input")?.focus();
+        });
+
+        $("printBtn").addEventListener("click", () => {
+            window.print();
+        });
+
+        $("resetBtn").addEventListener("click", () => {
+
+            if (!confirm(
+                "Deseja apagar todos os dados salvos desta tabela?"
+            )) return;
+
+            state = {
+                driver: "",
+                vehicle: "",
+                rows: Array.from({length: 20}, blankRow)
+            };
+
+            localStorage.removeItem(KEY);
+
+            render();
+            save("Tabela reiniciada.");
+        });
+
+        load();
+        render();
+
+        setInterval(updateDate, 60000);
+
+        if ("serviceWorker" in navigator &&
+            location.protocol.startsWith("http")) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js")
+                    .catch(console.error);
+            });
+        }
+    </script>
+
+</body>
+
+</html>
