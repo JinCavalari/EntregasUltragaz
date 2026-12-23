@@ -1,5 +1,5 @@
 
-const CACHE = "entregas-ultragaz-v1.1";
+const CACHE = "entregas-ultragaz-v1.2";
 
 const FILES = [
   "./",
