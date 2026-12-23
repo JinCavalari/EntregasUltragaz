@@ -163,19 +163,19 @@
         }
 
         .col-client {
-            width: 15%;
+            width: 14%;
         }
 
         .col-address {
-            width: 19%;
+            width: 17%;
         }
 
         .col-number {
-            width: 6%;
+            width: 5%;
         }
 
         .col-money {
-            width: 8%;
+            width: 7%;
         }
 
         .remove {
@@ -382,15 +382,21 @@
                     <colgroup>
                         <col class="col-client">
                         <col class="col-address">
+
                         <col class="col-number">
                         <col class="col-number">
                         <col class="col-number">
                         <col class="col-number">
+
+                        <col class="col-money">
+                        <col class="col-money">
+
+                        <col class="col-number">
+
                         <col class="col-money">
                         <col class="col-money">
                         <col class="col-money">
-                        <col class="col-money">
-                        <col class="col-money">
+
                         <col style="width:20px">
                     </colgroup>
 
@@ -405,6 +411,7 @@
                             <th>R$</th>
                             <th>CARTÃO</th>
                             <th>VALE</th>
+                            <th>VALE DIGITAL</th>
                             <th>PIX</th>
                             <th>PRAZO</th>
                             <th class="remove-col"></th>
@@ -422,7 +429,8 @@
                             <td id="total-p45">0</td>
                             <td id="total-cash">R$ 0,00</td>
                             <td id="total-card">R$ 0,00</td>
-                            <td id="total-voucher">R$ 0,00</td>
+                            <td id="total-voucher">0</td>
+                            <td id="total-digital">R$ 0,00</td>
                             <td id="total-pix">R$ 0,00</td>
                             <td id="total-term">R$ 0,00</td>
                             <td class="remove-col"></td>
@@ -450,6 +458,7 @@
             {key: "cash", label: "R$", type: "decimal"},
             {key: "card", label: "Cartão", type: "decimal"},
             {key: "voucher", label: "Vale", type: "integer"},
+            {key: "digital", label: "Vale Digital", type: "integer"},
             {key: "pix", label: "Pix", type: "decimal"},
             {key: "term", label: "Prazo", type: "decimal"}
         ];
@@ -621,12 +630,15 @@
                     );
                 });
 
-            ["p5", "p13", "p20", "p45"].forEach(key => {
+            
+            // Quantidades em unidades
+            ["p5", "p13", "p20", "p45", "voucher", "digital"].forEach(key => {
                 $("total-" + key).textContent =
                     sums[key].toLocaleString("pt-BR");
             });
 
-            ["cash", "card", "voucher", "pix", "term"].forEach(key => {
+            // Valores em reais
+            ["cash", "card", "pix", "term"].forEach(key => {
                 $("total-" + key).textContent = money(sums[key]);
             });
         }
