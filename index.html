@@ -682,11 +682,18 @@
 
         setInterval(updateDate, 60000);
 
-        if ("serviceWorker" in navigator &&
-            location.protocol.startsWith("http")) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./sw.js")
-                    .catch(console.error);
+        
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register(
+                        "./sw.js",
+                        { updateViaCache: "none" }
+                    );
+                    await registration.update();
+                } catch (error) {
+                    console.error("Erro ao atualizar o aplicativo:", error);
+                }
             });
         }
     </script>
