@@ -356,6 +356,7 @@
                 <button class="primary" id="addRow">+ Adicionar entrega</button>
                 <button class="secondary" id="printBtn">Imprimir / PDF</button>
                 <button class="danger" id="resetBtn">Resetar tabela</button>
+                <button class="primary" id="installBtn" hidden>Instalar app</button>
             </div>
 
             <div class="table-wrap">
@@ -664,6 +665,39 @@
         render();
 
         setInterval(updateDate, 60000);
+
+
+        // INSTALAÇÃO DO APLICATIVO
+
+        let deferredPrompt;
+        
+        const installBtn = $("installBtn");
+        
+        window.addEventListener("beforeinstallprompt", event => {
+            event.preventDefault();
+        
+            deferredPrompt = event;
+            installBtn.hidden = false;
+        });
+        
+        installBtn.addEventListener("click", async () => {
+            if (!deferredPrompt) return;
+        
+            deferredPrompt.prompt();
+        
+            const choice = await deferredPrompt.userChoice;
+        
+            if (choice.outcome === "accepted") {
+                installBtn.hidden = true;
+            }
+        
+            deferredPrompt = null;
+        });
+        
+        window.addEventListener("appinstalled", () => {
+            installBtn.hidden = true;
+            deferredPrompt = null;
+        });
 
         
         if ("serviceWorker" in navigator) {
