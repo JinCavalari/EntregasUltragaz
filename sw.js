@@ -18,36 +18,73 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE)
-          .map(key => caches.delete(key))
-      )
-    )
-  );
+    (async () => {
+      const keys = await caches.keys();
 
-  self.clients.claim();
+      await Promise.all(
+        keys
+          .filter(key => key.startsWith("entregas-ultragaz-") && key !== CACHE)
+          .map(key => caches.delete(key))
+      );
+
+      await self.clients.claim();
+    })()
+  );
 });
 
 self.addEventListener("fetch", event => {
-  if(event.request.method !== "GET") return;
+  const request = event.request;
 
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if(cached) return cached;
+  if (request.method !== "GET") return;
 
-      return fetch(event.request)
+  const url = new URL(request.url);
+
+  // HTML: tenta buscar a versão mais recente no servidor.
+  if (
+    request.mode === "navigate" ||
+    url.pathname.endsWith("/index.html") ||
+    url.pathname.endsWith("/")
+  ) {
+    event.respondWith(
+      fetch(request)
         .then(response => {
-          const copy = response.clone();
+          if (response.ok) {
+            const copy = response.clone();
 
-          caches.open(CACHE).then(cache => {
-            cache.put(event.request, copy);
-          });
+            caches.open(CACHE).then(cache => {
+              cache.put(request, copy);
+            });
+          }
 
           return response;
         })
-        .catch(() => caches.match("./index.html"));
+        .catch(async () => {
+          return (
+            await caches.match(request) ||
+            await caches.match("./index.html")
+          );
+        })
+    );
+
+    return;
+  }
+
+  // Outros arquivos: cache primeiro, servidor depois.
+  event.respondWith(
+    caches.match(request).then(cached => {
+      if (cached) return cached;
+
+      return fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+
+          caches.open(CACHE).then(cache => {
+            cache.put(request, copy);
+          });
+        }
+
+        return response;
+      });
     })
   );
 });
