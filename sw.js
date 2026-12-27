@@ -1,5 +1,5 @@
 
-const CACHE = "entregas-ultragaz-v1.3";
+const CACHE = "entregas-ultragaz-v1.4";
 
 const FILES = [
   "./",
@@ -8,6 +8,7 @@ const FILES = [
   "./icon.svg"
 ];
 
+// Instalação
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE).then(cache => cache.addAll(FILES))
@@ -16,6 +17,7 @@ self.addEventListener("install", event => {
   self.skipWaiting();
 });
 
+// Ativação e limpeza de versões antigas
 self.addEventListener("activate", event => {
   event.waitUntil(
     (async () => {
@@ -23,7 +25,10 @@ self.addEventListener("activate", event => {
 
       await Promise.all(
         keys
-          .filter(key => key.startsWith("entregas-ultragaz-") && key !== CACHE)
+          .filter(key =>
+            key.startsWith("entregas-ultragaz-") &&
+            key !== CACHE
+          )
           .map(key => caches.delete(key))
       );
 
@@ -32,6 +37,7 @@ self.addEventListener("activate", event => {
   );
 });
 
+// NETWORK FIRST
 self.addEventListener("fetch", event => {
   const request = event.request;
 
@@ -39,52 +45,52 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
 
-  // HTML: tenta buscar a versão mais recente no servidor.
-  if (
-    request.mode === "navigate" ||
-    url.pathname.endsWith("/index.html") ||
-    url.pathname.endsWith("/")
-  ) {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
+  // Não intercepta solicitações de outros domínios
+  if (url.origin !== self.location.origin) return;
 
-            caches.open(CACHE).then(cache => {
-              cache.put(request, copy);
-            });
-          }
-
-          return response;
-        })
-        .catch(async () => {
-          return (
-            await caches.match(request) ||
-            await caches.match("./index.html")
-          );
-        })
-    );
-
-    return;
-  }
-
-  // Outros arquivos: cache primeiro, servidor depois.
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+    (async () => {
+      try {
+        // Primeiro tenta acessar a rede
+        const response = await fetch(request);
 
-      return fetch(request).then(response => {
+        // Atualiza o cache se a resposta for válida
         if (response.ok) {
-          const copy = response.clone();
+          const cache = await caches.open(CACHE);
 
-          caches.open(CACHE).then(cache => {
-            cache.put(request, copy);
-          });
+          await cache.put(request, response.clone());
         }
 
         return response;
-      });
-    })
+
+      } catch (error) {
+        // Sem conexão: procura a versão armazenada
+        const cached = await caches.match(request);
+
+        if (cached) {
+          return cached;
+        }
+
+        // Fallback para a página inicial em navegações
+        if (request.mode === "navigate") {
+          const offlinePage = await caches.match("./index.html");
+
+          if (offlinePage) {
+            return offlinePage;
+          }
+        }
+
+        return new Response(
+          "Sem conexão com a internet e sem versão disponível no cache.",
+          {
+            status: 503,
+            statusText: "Service Unavailable",
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8"
+            }
+          }
+        );
+      }
+    })()
   );
 });
