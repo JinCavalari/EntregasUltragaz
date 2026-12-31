@@ -373,6 +373,7 @@
                 <table>
 
                     <colgroup>
+                        <col style="width: 20px">
                         <col class="col-client">
                         <col class="col-address">
 
@@ -395,6 +396,7 @@
 
                     <thead>
                         <tr>
+                            <th>Nº</th>
                             <th>CLIENTE</th>
                             <th>ENDEREÇO</th>
                             <th>P5</th>
@@ -415,7 +417,7 @@
 
                     <tfoot>
                         <tr>
-                            <th colspan="2" style="text-align:left">TOTAIS</th>
+                            <th colspan="3" style="text-align:left">TOTAIS</th>
                             <td id="total-p5">0</td>
                             <td id="total-p13">0</td>
                             <td id="total-p20">0</td>
@@ -440,6 +442,7 @@
 
     <script>
         const KEY = "entregasUltragaz";
+        const N_Lines = 30;
 
         const fields = [
             {key: "client", label: "Cliente", type: "text"},
@@ -465,7 +468,7 @@
         let state = {
             driver: "",
             vehicle: "",
-            rows: Array.from({length: 20}, blankRow)
+            rows: Array.from({length: N_Lines}, blankRow)
         };
 
         function today() {
@@ -491,6 +494,10 @@
 
             $("driver").value = state.driver;
             $("vehicle").value = state.vehicle;
+
+            // Atualiza a quantidade de linhas
+            $("rowCount").value = state.rows.length;
+
             updateDate();
         }
 
@@ -527,6 +534,13 @@
 
             state.rows.forEach((row, index) => {
                 const tr = document.createElement("tr");
+
+                // Número da entrega
+                const numberCell = document.createElement("td");
+                numberCell.textContent = index + 1;
+                numberCell.style.fontWeight = "bold";
+
+                tr.appendChild(numberCell);
 
                 fields.forEach(field => {
                     const td = document.createElement("td");
@@ -597,6 +611,10 @@
                     }
 
                     render();
+
+                    // Atualiza a quantidade de linhas
+                    $("rowCount").value = state.rows.length;
+
                     save("Entrega excluída.");
                 });
 
@@ -657,12 +675,44 @@
             document.title = oldTitle;
         }
 
+        $("applyRowCount").addEventListener("click", () => {
+            const count = Number($("rowCount").value);
+
+            if (!Number.isInteger(count) || count < 1 || count > 200) {
+                alert("Informe uma quantidade entre 1 e 200.");
+                return;
+            }
+
+            const current = state.rows.length;
+
+            if (count > current) {
+                while (state.rows.length < count) {
+                    state.rows.push(blankRow());
+                }
+            } else if (count < current) {
+                const confirmed = confirm(
+                    `Deseja reduzir de ${current} para ${count} linhas? As últimas ${current - count} linhas serão removidas.`
+                );
+
+                if (!confirmed) return;
+
+                state.rows = state.rows.slice(0, count);
+            }
+
+            render();
+            save("Quantidade de linhas atualizada.");
+        });
+
         $("driver").addEventListener("input", () => save());
         $("vehicle").addEventListener("input", () => save());
 
         $("addRow").addEventListener("click", () => {
             state.rows.push(blankRow());
             render();
+
+            // Atualiza a quantidade de linhas
+            $("rowCount").value = state.rows.length;
+
             save("Nova entrega adicionada.");
 
             $("rows").lastElementChild
@@ -680,7 +730,7 @@
             state = {
                 driver: "",
                 vehicle: "",
-                rows: Array.from({length: 20}, blankRow)
+                rows: Array.from({length: N_Lines}, blankRow)
             };
 
             localStorage.removeItem(KEY);
