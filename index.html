@@ -495,9 +495,6 @@
             $("driver").value = state.driver;
             $("vehicle").value = state.vehicle;
 
-            // Atualiza a quantidade de linhas
-            $("rowCount").value = state.rows.length;
-
             updateDate();
         }
 
@@ -612,9 +609,6 @@
 
                     render();
 
-                    // Atualiza a quantidade de linhas
-                    $("rowCount").value = state.rows.length;
-
                     save("Entrega excluída.");
                 });
 
@@ -675,43 +669,12 @@
             document.title = oldTitle;
         }
 
-        $("applyRowCount").addEventListener("click", () => {
-            const count = Number($("rowCount").value);
-
-            if (!Number.isInteger(count) || count < 1 || count > 200) {
-                alert("Informe uma quantidade entre 1 e 200.");
-                return;
-            }
-
-            const current = state.rows.length;
-
-            if (count > current) {
-                while (state.rows.length < count) {
-                    state.rows.push(blankRow());
-                }
-            } else if (count < current) {
-                const confirmed = confirm(
-                    `Deseja reduzir de ${current} para ${count} linhas? As últimas ${current - count} linhas serão removidas.`
-                );
-
-                if (!confirmed) return;
-
-                state.rows = state.rows.slice(0, count);
-            }
-
-            render();
-            save("Quantidade de linhas atualizada.");
-        });
-
         $("driver").addEventListener("input", () => save());
         $("vehicle").addEventListener("input", () => save());
 
         $("addRow").addEventListener("click", () => {
             state.rows.push(blankRow());
             render();
-
-            // Atualiza a quantidade de linhas
-            $("rowCount").value = state.rows.length;
 
             save("Nova entrega adicionada.");
 
