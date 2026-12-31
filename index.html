@@ -120,12 +120,12 @@
         }
 
         tbody tr:nth-child(even) {
-            background-color: #bdbdbd;
+            background-color: #d4d4d4;
         }
 
         /* Destaque ao passar o mouse */
         tbody tr:hover {
-            background-color: #8ccdff;
+            background-color: #a2d7ff;
         }
 
         th,
@@ -288,11 +288,11 @@
             }
 
             label {
-                font-size: 9px;
+                font-size: 10px;
             }
 
             input {
-                font-size: 9px;
+                font-size: 10px;
                 padding: 2px;
             }
 
@@ -316,11 +316,11 @@
             th,
             tfoot th,
             tfoot td {
-                font-size: 8px;
+                font-size: 10px;
             }
 
             td input {
-                font-size: 8px;
+                font-size: 10px;
                 padding: 1px;
                 color: black;
             }
@@ -636,6 +636,27 @@
             });
         }
 
+        function printPDF() {
+            const now = new Date();
+
+            const date = now.toLocaleDateString("pt-BR")
+                .replace(/\//g, "-");
+
+            const time = now.toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            }).replace(/:/g, "-");
+
+            const oldTitle = document.title;
+
+            document.title = `Entregas Ultragaz - ${date} - ${time}`;
+
+            window.print();
+
+            document.title = oldTitle;
+        }
+
         $("driver").addEventListener("input", () => save());
         $("vehicle").addEventListener("input", () => save());
 
@@ -648,9 +669,7 @@
                 ?.querySelector("input")?.focus();
         });
 
-        $("printBtn").addEventListener("click", () => {
-            window.print();
-        });
+        $("printBtn").addEventListener("click", printPDF);
 
         $("resetBtn").addEventListener("click", () => {
 
